@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#11171b">
+    <meta name="theme-color" content="#06231b">
     <meta name="description" content="STRAT FF — editor strategi turnamen Free Fire. Gambar jalur, zona, dan label di map Bermuda, Kalahari, Nextera, Purgatory, dan Solara, lalu ekspor ke PNG atau JSON.">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2311171b'/%3E%3Cpath d='M14 46 L30 20 L40 34 L50 16' fill='none' stroke='%23ff873c' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='14' cy='46' r='6' fill='%2339d4c6'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306231b'/%3E%3Cpath d='M14 46 L30 20 L40 34 L50 16' fill='none' stroke='%23d4af37' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='14' cy='46' r='6' fill='%2310b981'/%3E%3C/svg%3E">
     <title>STRAT FF By RxJapp — Editor Strategi Free Fire</title>
     <link rel="stylesheet" href="app.css">
   </head>
@@ -79,7 +79,7 @@
             <canvas id="mapCanvas" width="768" height="768" aria-label="Map Bermuda untuk menggambar strategi"></canvas>
             <div class="canvas-hint" id="canvasHint">Pilih alat lalu gambar di map</div>
             <div class="object-editor" id="objectEditor" hidden>
-              <label title="Warna objek"><span class="sr-only">Warna objek</span><input id="objectColor" type="color" value="#39d4c6"></label>
+              <label title="Warna objek"><span class="sr-only">Warna objek</span><input id="objectColor" type="color" value="#10b981"></label>
               <label class="stroke-control">Garis <input id="objectWidth" type="range" min="2" max="16" value="5"></label>
               <label class="text-size-control">Ukuran teks <output id="textSizeValue">20</output><input id="textSize" type="range" min="10" max="48" value="20"></label>
               <label class="text-padding-control">Padding BG <output id="textPaddingValue">5</output><input id="textPadding" type="range" min="0" max="24" value="5"></label>

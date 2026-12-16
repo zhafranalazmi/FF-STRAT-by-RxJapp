@@ -355,7 +355,7 @@
   }
 
   function colorForPhase(phase) {
-    return { landing: "#39d4c6", early: "#ffd23f", mid: "#4ea1ff", late: "#ee77d5" }[phase] || "#39d4c6";
+    return { landing: "#10b981", early: "#d4af37", mid: "#ffffff", late: "#fb7185" }[phase] || "#10b981";
   }
 
   function drawObject(context, item, isSelected = false, size = canvas.width) {
@@ -436,12 +436,12 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (image.complete && image.naturalWidth) ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
     else {
-      ctx.fillStyle = "#22342d";
+      ctx.fillStyle = "#0a2e23";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#d8e2dd";
       ctx.textAlign = "center";
       ctx.font = "18px sans-serif";
-      ctx.fillText(`Map ${currentMap().name} tidak dapat dimuat`, canvas.width / 2, canvas.height / 2);
+      ctx.fillText(`Memuat map ${currentMap().name}...`, canvas.width / 2, canvas.height / 2);
     }
     const objects = currentPlan().objects;
     objects.forEach((item) => {
@@ -1173,7 +1173,7 @@
     if (image.complete && image.naturalWidth) {
       exportCtx.drawImage(image, 0, 0, size, size);
     } else {
-      exportCtx.fillStyle = "#22342d";
+      exportCtx.fillStyle = "#0a2e23";
       exportCtx.fillRect(0, 0, size, size);
     }
     currentPlan().objects.forEach((item) => {

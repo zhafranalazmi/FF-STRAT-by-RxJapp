@@ -456,3 +456,20 @@ body { background:
 .rotate-card h2 { margin: 18px 0 8px; font-size: 22px; }
 .rotate-card p { margin: 0 0 22px; color: #b9d2c4; line-height: 1.6; font-size: 15px; }
 .rotate-card .button { height: 48px; padding: 0 26px; font-size: 15px; }
+.object-editor { z-index: 4; }
+body.hide-toolbar .toolbar, body.hide-toolbar .mobile-tool-row { display: none; }
+body.hide-sidebar .sidebar { display: none; }
+body.hide-toolbar .workspace { grid-template-columns: minmax(0, 1fr) 308px; }
+body.hide-sidebar .workspace { grid-template-columns: 92px minmax(0, 1fr); }
+body.hide-toolbar.hide-sidebar .workspace { grid-template-columns: minmax(0, 1fr); }
+.panel-toggle[aria-pressed="true"] { background: linear-gradient(135deg, #f3d27a, #d4af37); color: #241a04; border-color: transparent; }
+@media (max-width: 900px) {
+  body.hide-toolbar .workspace { grid-template-columns: minmax(0, 1fr) 264px; }
+  body.hide-sidebar .workspace { grid-template-columns: 78px minmax(0, 1fr); }
+  body.hide-toolbar.hide-sidebar .workspace { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 680px) {
+  body.hide-toolbar .workspace, body.hide-sidebar .workspace,
+  body.hide-toolbar.hide-sidebar .workspace { display: flex; }
+  .panel-toggle { font-size: 11px; }
+}

@@ -521,6 +521,7 @@
       drawObject(ctx, item, !exporting && item.id === selectedObjectId);
     });
     if (draft && state.visiblePhases[draft.phase]) drawObject(ctx, draft);
+    if (!exporting) requestAnimationFrame(positionObjectEditor);
     if (polygonPoints.length && state.visiblePhases[state.activePhase]) {
       const polygonDraft = { type: "polygon", points: polygonPoints, color: colorForPhase(state.activePhase), phase: state.activePhase, width: 4 };
       drawObject(ctx, polygonDraft);
@@ -689,6 +690,25 @@
     else if (polygonPoints.length) showToast("Area perlu setidaknya 3 titik.");
     polygonPoints = [];
     renderCanvas();
+  }
+
+  function positionObjectEditor() {
+    const selected = currentPlan().objects.find((item) => item.id === selectedObjectId);
+    if (!selected || objectEditor.hidden) return;
+    const bounds = objectBounds(selected, 768);
+    const scale = canvasWrap.clientWidth / 768;
+    const centerX = ((bounds.left + bounds.right) / 2) * scale;
+    const topY = bounds.top * scale;
+    const bottomY = bounds.bottom * scale;
+    const editorWidth = objectEditor.offsetWidth;
+    const editorHeight = objectEditor.offsetHeight;
+    const maxLeft = Math.max(4, canvasWrap.clientWidth - editorWidth - 4);
+    const left = Math.min(maxLeft, Math.max(4, centerX - editorWidth / 2));
+    let top = topY - editorHeight - 10;
+    if (top < 4) top = Math.min(canvasWrap.clientHeight - editorHeight - 4, bottomY + 10);
+    objectEditor.style.left = `${left}px`;
+    objectEditor.style.top = `${Math.max(4, top)}px`;
+    objectEditor.style.transform = "none";
   }
 
   function updateEditor() {
@@ -1281,6 +1301,29 @@
       console.warn("Kunci landscape tidak tersedia di browser ini.", error);
     }
     syncRotateOverlay();
+
+  const panelPrefs = (() => {
+    try { return JSON.parse(localStorage.getItem("ff-panel-tersembunyi") || "{}"); }
+    catch { return {}; }
+  })();
+  function applyPanelPrefs() {
+    document.body.classList.toggle("hide-toolbar", Boolean(panelPrefs.toolbar));
+    document.body.classList.toggle("hide-sidebar", Boolean(panelPrefs.sidebar));
+    document.getElementById("toggleToolbarButton").setAttribute("aria-pressed", String(Boolean(panelPrefs.toolbar)));
+    document.getElementById("toggleSidebarButton").setAttribute("aria-pressed", String(Boolean(panelPrefs.sidebar)));
+    updateZoomLayout();
+  }
+  document.getElementById("toggleToolbarButton").addEventListener("click", () => {
+    panelPrefs.toolbar = !panelPrefs.toolbar;
+    localStorage.setItem("ff-panel-tersembunyi", JSON.stringify(panelPrefs));
+    applyPanelPrefs();
+  });
+  document.getElementById("toggleSidebarButton").addEventListener("click", () => {
+    panelPrefs.sidebar = !panelPrefs.sidebar;
+    localStorage.setItem("ff-panel-tersembunyi", JSON.stringify(panelPrefs));
+    applyPanelPrefs();
+  });
+  applyPanelPrefs();
   }
   function syncRotateOverlay() {
     const overlay = document.getElementById("rotateOverlay");
@@ -1291,6 +1334,29 @@
   window.addEventListener("orientationchange", syncRotateOverlay);
   window.addEventListener("resize", syncRotateOverlay);
   syncRotateOverlay();
+
+  const panelPrefs = (() => {
+    try { return JSON.parse(localStorage.getItem("ff-panel-tersembunyi") || "{}"); }
+    catch { return {}; }
+  })();
+  function applyPanelPrefs() {
+    document.body.classList.toggle("hide-toolbar", Boolean(panelPrefs.toolbar));
+    document.body.classList.toggle("hide-sidebar", Boolean(panelPrefs.sidebar));
+    document.getElementById("toggleToolbarButton").setAttribute("aria-pressed", String(Boolean(panelPrefs.toolbar)));
+    document.getElementById("toggleSidebarButton").setAttribute("aria-pressed", String(Boolean(panelPrefs.sidebar)));
+    updateZoomLayout();
+  }
+  document.getElementById("toggleToolbarButton").addEventListener("click", () => {
+    panelPrefs.toolbar = !panelPrefs.toolbar;
+    localStorage.setItem("ff-panel-tersembunyi", JSON.stringify(panelPrefs));
+    applyPanelPrefs();
+  });
+  document.getElementById("toggleSidebarButton").addEventListener("click", () => {
+    panelPrefs.sidebar = !panelPrefs.sidebar;
+    localStorage.setItem("ff-panel-tersembunyi", JSON.stringify(panelPrefs));
+    applyPanelPrefs();
+  });
+  applyPanelPrefs();
 
   document.getElementById("exportButton").addEventListener("click", () => {
     const wasFullscreen = document.fullscreenElement === appShell || appShell.classList.contains("fullscreen-fallback");

@@ -433,15 +433,15 @@
   }
 
   function renderCanvas(exporting = false) {
-    ctx.clearRect(0, 0, size, size);
-    if (image.complete && image.naturalWidth) ctx.drawImage(image, 0, 0, size, size);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (image.complete && image.naturalWidth) ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
     else {
       ctx.fillStyle = "#22342d";
-      ctx.fillRect(0, 0, size, size);
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#d8e2dd";
       ctx.textAlign = "center";
       ctx.font = "18px sans-serif";
-      ctx.fillText("Map Bermuda tidak dapat dimuat", size / 2, size / 2);
+      ctx.fillText(`Map ${currentMap().name} tidak dapat dimuat`, canvas.width / 2, canvas.height / 2);
     }
     const objects = currentPlan().objects;
     objects.forEach((item) => {
@@ -452,12 +452,11 @@
     if (polygonPoints.length && state.visiblePhases[state.activePhase]) {
       const polygonDraft = { type: "polygon", points: polygonPoints, color: colorForPhase(state.activePhase), phase: state.activePhase, width: 4 };
       drawObject(ctx, polygonDraft);
-      const last = polygonPoints[polygonPoints.length - 1];
       ctx.save();
       ctx.fillStyle = "#ffffff";
       polygonPoints.forEach((point) => {
         ctx.beginPath();
-        ctx.arc(point.x * size, point.y * size, 4, 0, Math.PI * 2);
+        ctx.arc(point.x * canvas.width, point.y * canvas.height, 4, 0, Math.PI * 2);
         ctx.fill();
       });
       ctx.restore();

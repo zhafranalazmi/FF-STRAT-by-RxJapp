@@ -63,6 +63,7 @@
   let toastTimer = 0;
   let pendingTextPosition = null;
   let editingTextId = null;
+  let renamingPlan = false;
   let pendingConfirmAction = null;
   let zoom = 1;
   let baseCanvasSize = 0;
@@ -318,6 +319,7 @@
     renderForm();
     renderCanvas();
     mapSelect.value = state.currentMapId;
+    document.title = `STRAT FF — ${currentMap().name} · ${currentPlan().name}`;
     canvas.setAttribute("aria-label", `Map ${currentMap().name} untuk menggambar strategi`);
     document.querySelectorAll("[data-phase]").forEach((input) => {
       input.checked = Boolean(state.visiblePhases[input.dataset.phase]);
@@ -356,69 +358,70 @@
     return { landing: "#39d4c6", early: "#ffd23f", mid: "#4ea1ff", late: "#ee77d5" }[phase] || "#39d4c6";
   }
 
-  function drawObject(context, item, isSelected = false) {
+  function drawObject(context, item, isSelected = false, size = size) {
+    const skala = size / 768;
     context.save();
     context.strokeStyle = item.color || colorForPhase(item.phase);
     context.fillStyle = item.color || colorForPhase(item.phase);
-    context.lineWidth = item.width || 5;
+    context.lineWidth = (item.width || 5) * skala;
     context.lineCap = "round";
     context.lineJoin = "round";
 
     if (item.type === "pen" || item.type === "line" || item.type === "arrow") {
       if (item.points.length < 2) { context.restore(); return; }
       context.beginPath();
-      context.moveTo(item.points[0].x * canvas.width, item.points[0].y * canvas.height);
+      context.moveTo(item.points[0].x * size, item.points[0].y * size);
       for (let i = 1; i < item.points.length; i += 1) {
-        context.lineTo(item.points[i].x * canvas.width, item.points[i].y * canvas.height);
+        context.lineTo(item.points[i].x * size, item.points[i].y * size);
       }
       context.stroke();
-      if (item.type === "arrow") drawArrowHead(context, item.points);
+      if (item.type === "arrow") drawArrowHead(context, item.points, size);
     } else if (item.type === "circle") {
       context.beginPath();
-      context.arc(item.x * canvas.width, item.y * canvas.height, item.radius * canvas.width, 0, Math.PI * 2);
-      context.setLineDash([9, 7]);
+      context.arc(item.x * size, item.y * size, item.radius * size, 0, Math.PI * 2);
+      context.setLineDash([9 * skala, 7 * skala]);
       context.fillStyle = `${item.color || colorForPhase(item.phase)}22`;
       context.fill();
       context.stroke();
     } else if (item.type === "polygon") {
       if (item.points.length < 3) { context.restore(); return; }
       context.beginPath();
-      context.moveTo(item.points[0].x * canvas.width, item.points[0].y * canvas.height);
-      item.points.slice(1).forEach((point) => context.lineTo(point.x * canvas.width, point.y * canvas.height));
+      context.moveTo(item.points[0].x * size, item.points[0].y * size);
+      item.points.slice(1).forEach((point) => context.lineTo(point.x * size, point.y * size));
       context.closePath();
       context.fillStyle = `${item.color || colorForPhase(item.phase)}22`;
       context.fill();
-      context.setLineDash([9, 7]);
+      context.setLineDash([9 * skala, 7 * skala]);
       context.stroke();
     } else if (item.type === "text") {
-      const fontSize = item.fontSize || 20;
+      const fontSize = (item.fontSize || 20) * skala;
       context.font = `600 ${fontSize}px "Segoe UI", Arial, sans-serif`;
       context.textAlign = "left";
       context.textBaseline = "alphabetic";
-      const bounds = textBounds(item, context);
+      const bounds = textBounds(item, context, size);
       context.fillStyle = "#ffffff";
       context.fillRect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
       context.fillStyle = item.color || colorForPhase(item.phase);
-      context.fillText(item.text, item.x * canvas.width, textBaselineY(item, context));
+      context.fillText(item.text, item.x * size, textBaselineY(item, context, size));
     }
 
     if (isSelected) {
-      const bounds = objectBounds(item);
+      const bounds = objectBounds(item, size);
       context.setLineDash([4, 4]);
-      context.lineWidth = 1.5;
+      context.lineWidth = 1.5 * skala;
       context.strokeStyle = "#ffffffcc";
       context.strokeRect(bounds.left - 5, bounds.top - 5, bounds.right - bounds.left + 10, bounds.bottom - bounds.top + 10);
     }
     context.restore();
   }
 
-  function drawArrowHead(context, points) {
+  function drawArrowHead(context, points, size = canvas.width) {
     const start = points[points.length - 2];
     const end = points[points.length - 1];
-    const x1 = start.x * canvas.width;
-    const y1 = start.y * canvas.height;
-    const x2 = end.x * canvas.width;
-    const y2 = end.y * canvas.height;
+    const x1 = start.x * size;
+    const y1 = start.y * size;
+    const x2 = end.x * size;
+    const y2 = end.y * size;
     const angle = Math.atan2(y2 - y1, x2 - x1);
     const length = Math.max(13, (context.lineWidth || 5) * 3);
     context.beginPath();
@@ -430,15 +433,15 @@
   }
 
   function renderCanvas(exporting = false) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (image.complete && image.naturalWidth) ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, size, size);
+    if (image.complete && image.naturalWidth) ctx.drawImage(image, 0, 0, size, size);
     else {
       ctx.fillStyle = "#22342d";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, size, size);
       ctx.fillStyle = "#d8e2dd";
       ctx.textAlign = "center";
       ctx.font = "18px sans-serif";
-      ctx.fillText("Map Bermuda tidak dapat dimuat", canvas.width / 2, canvas.height / 2);
+      ctx.fillText("Map Bermuda tidak dapat dimuat", size / 2, size / 2);
     }
     const objects = currentPlan().objects;
     objects.forEach((item) => {
@@ -454,40 +457,40 @@
       ctx.fillStyle = "#ffffff";
       polygonPoints.forEach((point) => {
         ctx.beginPath();
-        ctx.arc(point.x * canvas.width, point.y * canvas.height, 4, 0, Math.PI * 2);
+        ctx.arc(point.x * size, point.y * size, 4, 0, Math.PI * 2);
         ctx.fill();
       });
       ctx.restore();
     }
   }
 
-  function objectBounds(item) {
+  function objectBounds(item, size = canvas.width) {
     if (item.type === "circle") {
-      const radius = item.radius * canvas.width;
-      const x = item.x * canvas.width;
-      const y = item.y * canvas.height;
+      const radius = item.radius * size;
+      const x = item.x * size;
+      const y = item.y * size;
       return { left: x - radius, right: x + radius, top: y - radius, bottom: y + radius };
     }
-    if (item.type === "text") return textBounds(item, ctx);
+    if (item.type === "text") return textBounds(item, ctx, size);
     const points = item.points || [{ x: item.x, y: item.y }];
     return {
-      left: Math.min(...points.map((point) => point.x * canvas.width)),
-      right: Math.max(...points.map((point) => point.x * canvas.width)),
-      top: Math.min(...points.map((point) => point.y * canvas.height)),
-      bottom: Math.max(...points.map((point) => point.y * canvas.height))
+      left: Math.min(...points.map((point) => point.x * size)),
+      right: Math.max(...points.map((point) => point.x * size)),
+      top: Math.min(...points.map((point) => point.y * size)),
+      bottom: Math.max(...points.map((point) => point.y * size))
     };
   }
 
-  function textBounds(item, context) {
-    const fontSize = item.fontSize || 20;
+  function textBounds(item, context, size = canvas.width) {
+    const fontSize = (item.fontSize || 20) * skala;
     context.save();
     context.font = `600 ${fontSize}px "Segoe UI", Arial, sans-serif`;
     context.textAlign = "left";
     const metrics = context.measureText(item.text);
     context.restore();
-    const padding = Number.isFinite(item.backgroundPadding) ? item.backgroundPadding : 5;
-    const x = item.x * canvas.width;
-    const y = item.y * canvas.height;
+    const padding = (Number.isFinite(item.backgroundPadding) ? item.backgroundPadding : 5) * (size / 768);
+    const x = item.x * size;
+    const y = item.y * size;
     const left = Number.isFinite(metrics.actualBoundingBoxLeft) ? metrics.actualBoundingBoxLeft : 0;
     const right = Number.isFinite(metrics.actualBoundingBoxRight) ? metrics.actualBoundingBoxRight : metrics.width;
     const ascent = Number.isFinite(metrics.actualBoundingBoxAscent) && metrics.actualBoundingBoxAscent > 0 ? metrics.actualBoundingBoxAscent : fontSize * 0.8;
@@ -501,15 +504,15 @@
     };
   }
 
-  function textBaselineY(item, context) {
-    const fontSize = item.fontSize || 20;
+  function textBaselineY(item, context, size) {
+    const fontSize = (item.fontSize || 20) * skala;
     context.save();
     context.font = `600 ${fontSize}px "Segoe UI", Arial, sans-serif`;
     const metrics = context.measureText(item.text);
     context.restore();
     const ascent = Number.isFinite(metrics.actualBoundingBoxAscent) && metrics.actualBoundingBoxAscent > 0 ? metrics.actualBoundingBoxAscent : fontSize * 0.8;
     const descent = Number.isFinite(metrics.actualBoundingBoxDescent) ? metrics.actualBoundingBoxDescent : fontSize * 0.2;
-    return item.y * canvas.height + (ascent - descent) / 2;
+    return item.y * size + (ascent - descent) / 2;
   }
 
   function pointNearObject(point, item) {
@@ -833,6 +836,16 @@
       textInput.focus();
       return;
     }
+    if (renamingPlan) {
+      currentPlan().name = text;
+      renamingPlan = false;
+      pushHistory();
+      persist();
+      textDialog.close();
+      renderAll();
+      showToast(`Nama plan diganti jadi "${text}".`);
+      return;
+    }
     if (editingTextId) {
       const selected = currentPlan().objects.find((item) => item.id === editingTextId);
       if (selected) selected.text = text;
@@ -853,6 +866,7 @@
   textDialog.addEventListener("close", () => {
     pendingTextPosition = null;
     editingTextId = null;
+    renamingPlan = false;
   });
   document.getElementById("cancelTextButton").addEventListener("click", () => textDialog.close());
 
@@ -934,6 +948,33 @@
     pushHistory();
     persist();
     renderAll();
+  });
+
+  document.getElementById("renamePlanButton").addEventListener("click", () => {
+    renamingPlan = true;
+    document.getElementById("textDialogTitle").textContent = "Ganti nama plan";
+    textInput.value = currentPlan().name;
+    textDialog.showModal();
+    textInput.focus();
+    textInput.select();
+  });
+
+  document.getElementById("duplicatePlanButton").addEventListener("click", () => {
+    const asal = currentPlan();
+    const salinan = structuredClone(asal);
+    salinan.id = `plan-${salinan.mapId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    salinan.name = `${asal.name} (salinan)`;
+    salinan.objects = salinan.objects.map((item) => ({
+      ...item,
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    }));
+    state.plans.push(salinan);
+    state.currentPlanId = salinan.id;
+    selectedObjectId = null;
+    pushHistory();
+    persist();
+    renderAll();
+    showToast(`Plan diduplikat jadi "${salinan.name}".`);
   });
 
   document.getElementById("deletePlanButton").addEventListener("click", () => {
@@ -1124,11 +1165,25 @@
 
   document.getElementById("exportButton").addEventListener("click", () => {
     const wasFullscreen = document.fullscreenElement === appShell || appShell.classList.contains("fullscreen-fallback");
-    renderCanvas(true);
-    canvas.toBlob((blob) => {
+    // Ekspor resolusi tinggi: ikuti ukuran asli gambar map, maksimal 2048.
+    const size = Math.min(2048, Math.max(768, image.naturalWidth || 768));
+    const exportCanvas = document.createElement("canvas");
+    exportCanvas.width = size;
+    exportCanvas.height = size;
+    const exportCtx = exportCanvas.getContext("2d");
+    if (image.complete && image.naturalWidth) {
+      exportCtx.drawImage(image, 0, 0, size, size);
+    } else {
+      exportCtx.fillStyle = "#22342d";
+      exportCtx.fillRect(0, 0, size, size);
+    }
+    currentPlan().objects.forEach((item) => {
+      if (!state.visiblePhases[item.phase]) return;
+      drawObject(exportCtx, item, false, size);
+    });
+    exportCanvas.toBlob((blob) => {
       if (!blob) {
         showToast("PNG gagal dibuat. Coba lagi.");
-        renderCanvas();
         return;
       }
       const url = URL.createObjectURL(blob);
@@ -1146,8 +1201,7 @@
         }, 250);
       }
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("Strategi berhasil diekspor sebagai PNG.");
-      renderCanvas();
+      showToast(`Strategi berhasil diekspor sebagai PNG ${size}x${size}.`);
     }, "image/png");
   });
 

@@ -323,3 +323,19 @@ body.fullscreen-fallback { overflow: hidden; }
   .zoom-fit-button { height: 36px; padding-inline: 10px; }
   .touch-hint { display: inline; }
 }
+
+/* Poles UI/UX */
+.plan-actions { flex-wrap: wrap; }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+.button:disabled { opacity: .45; cursor: not-allowed; }
+.plan-button { transition: background .15s, border-color .15s, transform .15s; }
+.plan-button:hover { transform: translateX(2px); }
+.tool-button { transition: background .15s, border-color .15s, color .15s; }
+.toast { box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
+@media (prefers-reduced-motion: reduce) {
+  .plan-button, .tool-button, .button { transition: none; }
+  .plan-button:hover { transform: none; }
+}

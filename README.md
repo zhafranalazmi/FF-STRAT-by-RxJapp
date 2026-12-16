@@ -5,9 +5,9 @@ Web editor untuk menyusun strategi turnamen Free Fire di berbagai map.
 ## Fitur
 
 - Gambar jalur, zona, area, dan label di atas map.
-- Kelola match dan plan.
+- Kelola match dan plan, termasuk ganti nama dan duplikat plan.
 - Zoom dan geser map, termasuk dukungan layar sentuh.
-- Presentasi dan ekspor strategi ke PNG.
+- Presentasi dan ekspor strategi ke PNG resolusi tinggi (mengikuti ukuran asli map, maksimal 2048×2048).
 - Ekspor dan impor semua strategi sebagai JSON untuk dibagikan atau pindah perangkat.
 - Draft tersimpan di penyimpanan browser pada perangkat yang digunakan.
 

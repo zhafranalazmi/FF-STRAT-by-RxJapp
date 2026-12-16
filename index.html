@@ -1,162 +1,125 @@
 <!doctype html>
 <html lang="id">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#06231b">
-    <meta name="description" content="STRAT FF — editor strategi turnamen Free Fire. Gambar jalur, zona, dan label di map Bermuda, Kalahari, Nextera, Purgatory, dan Solara, lalu ekspor ke PNG atau JSON.">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306231b'/%3E%3Cpath d='M14 46 L30 20 L40 34 L50 16' fill='none' stroke='%23d4af37' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='14' cy='46' r='6' fill='%2310b981'/%3E%3C/svg%3E">
-    <title>STRAT FF By RxJapp — Editor Strategi Free Fire</title>
-    <link rel="stylesheet" href="app.css">
-  </head>
-  <body>
-    <main class="app-shell" id="appShell">
-      <header class="topbar">
-        <a class="brand" href="#" aria-label="FF Strategi">FF STRAT <span>By JAPP</span></a>
-        <label class="map-select">
-          <span class="sr-only">Map</span>
-          <select aria-label="Map" id="mapSelect">
-            <option value="bermuda">Bermuda</option>
-            <option value="kalahari">Kalahari</option>
-            <option value="nextera">Nextera</option>
-            <option value="purgatory">Purgatory</option>
-            <option value="solara">Solara</option>
-          </select>
-        </label>
-        <div class="current-plan" id="currentPlanTitle">Match 1 – Plan A</div>
-        <div class="top-actions">
-          <button class="button subtle" id="undoButton" title="Undo (Ctrl+Z)">Undo</button>
-          <button class="button subtle" id="redoButton" title="Redo (Ctrl+Y)">Redo</button>
-          <button class="button subtle" id="presentationButton">Presentasi</button>
-          <button class="button subtle" id="fullscreenButton" aria-label="Masuk layar penuh" title="Masuk layar penuh">⛶</button>
-          <button class="button primary" id="exportButton">Ekspor PNG</button>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="STRAT FF By RxJapp — editor strategi turnamen Free Fire: gambar jalur rotasi, tandai dropzone, stamp 12 tim, dan susun plan per match di map Bermuda, Kalahari, Nextera, Purgatory, dan Solara.">
+  <meta name="theme-color" content="#06231b">
+  <title>STRAT FF By RxJapp — Editor Strategi Free Fire</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306231b'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23d4af37' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2310b981'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="landing.css">
+</head>
+<body>
+  <div class="glow glow-a" aria-hidden="true"></div>
+  <div class="glow glow-b" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="brand" href="index.html">FF STRAT <span>By JAPP</span></a>
+    <nav class="nav-links" aria-label="Navigasi utama">
+      <a href="#fitur">Fitur</a>
+      <a href="#map">Map</a>
+      <a href="#cara">Cara Pakai</a>
+    </nav>
+    <a class="btn btn-gold btn-small" href="editor.html">Buka Editor</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">EDITOR STRATEGI TURNAMEN FREE FIRE</p>
+        <h1>Susun rotasi.<br>Tandai dropzone.<br><span class="gold">Menang plan-nya.</span></h1>
+        <p class="lead">Gambar jalur, zona, dan area langsung di atas map. Taruh stamp 12 tim, pisahkan layer Dropzone sampai Late Zone, lalu ekspor jadi gambar resolusi tinggi buat dibagikan ke squad.</p>
+        <div class="hero-actions">
+          <a class="btn btn-gold btn-big" href="editor.html">Masuk Editor</a>
+          <a class="btn btn-ghost btn-big" href="#fitur">Lihat Fitur</a>
         </div>
-      </header>
-
-      <section class="workspace">
-        <nav class="toolbar" aria-label="Alat gambar">
-          <button class="tool-button active" data-tool="select" aria-label="Pilih objek" title="Pilih / pindahkan">
-            <span class="tool-icon">↖</span><span>Pilih</span>
-          </button>
-          <button class="tool-button" data-tool="pan" aria-label="Geser map" title="Geser map dengan menarik">
-            <span class="tool-icon">✋</span><span>Geser</span>
-          </button>
-          <button class="tool-button" data-tool="zoom" aria-label="Zoom map" title="Klik map untuk memperbesar; Shift+klik untuk memperkecil">
-            <span class="tool-icon">⌕</span><span>Zoom</span>
-          </button>
-          <button class="tool-button" data-tool="pen" aria-label="Pen" title="Gambar bebas">
-            <span class="tool-icon">✎</span><span>Pen</span>
-          </button>
-          <button class="tool-button" data-tool="line" aria-label="Garis" title="Garis">
-            <span class="tool-icon">／</span><span>Garis</span>
-          </button>
-          <button class="tool-button" data-tool="arrow" aria-label="Panah" title="Panah">
-            <span class="tool-icon">➤</span><span>Panah</span>
-          </button>
-          <button class="tool-button" data-tool="circle" aria-label="Zona lingkaran" title="Zona lingkaran">
-            <span class="tool-icon">◯</span><span>Zona</span>
-          </button>
-          <button class="tool-button" data-tool="polygon" aria-label="Zona bebas" title="Klik untuk membuat titik, Enter untuk selesai">
-            <span class="tool-icon">⬡</span><span>Area</span>
-          </button>
-          <button class="tool-button" data-tool="text" aria-label="Teks" title="Tambah label">
-            <span class="tool-icon">T</span><span>Teks</span>
-          </button>
-          <button class="tool-button" data-tool="erase" aria-label="Hapus objek" title="Hapus objek">
-            <span class="tool-icon">⌫</span><span>Hapus</span>
-          </button>
-        </nav>
-
-        <section class="canvas-region" aria-label="Editor strategi">
-          <div class="zoom-controls" aria-label="Kontrol zoom map">
-            <button class="zoom-button" id="zoomOutButton" type="button" aria-label="Perkecil map" title="Perkecil">−</button>
-            <output id="zoomLevel" aria-live="polite">100%</output>
-            <button class="zoom-button" id="zoomInButton" type="button" aria-label="Perbesar map" title="Perbesar">+</button>
-            <button class="zoom-fit-button" id="zoomResetButton" type="button" title="Kembalikan ukuran map">Reset</button>
-            <span class="touch-hint">2 jari: zoom & geser</span>
-          </div>
-          <div class="canvas-wrap">
-            <canvas id="mapCanvas" width="768" height="768" aria-label="Map Bermuda untuk menggambar strategi"></canvas>
-            <div class="canvas-hint" id="canvasHint">Pilih alat lalu gambar di map</div>
-            <div class="object-editor" id="objectEditor" hidden>
-              <label title="Warna objek"><span class="sr-only">Warna objek</span><input id="objectColor" type="color" value="#10b981"></label>
-              <label class="stroke-control">Garis <input id="objectWidth" type="range" min="2" max="16" value="5"></label>
-              <label class="text-size-control">Ukuran teks <output id="textSizeValue">20</output><input id="textSize" type="range" min="10" max="48" value="20"></label>
-              <label class="text-padding-control">Padding BG <output id="textPaddingValue">5</output><input id="textPadding" type="range" min="0" max="24" value="5"></label>
-              <button class="icon-button danger" id="deleteSelected" title="Hapus objek terpilih" aria-label="Hapus objek terpilih">Hapus</button>
-            </div>
-          </div>
-        </section>
-
-        <div class="mobile-tool-row" id="mobileToolRow" aria-label="Toolbar editor"></div>
-
-        <aside class="sidebar">
-          <section class="side-section">
-            <div class="section-heading">STRATEGI</div>
-            <div class="plan-list" id="planList"></div>
-            <div class="plan-actions">
-              <button class="button small" id="addMatchButton">+ Match</button>
-              <button class="button small" id="addPlanButton">+ Plan</button>
-              <button class="button small" id="renamePlanButton" title="Ganti nama plan aktif">Ganti Nama</button>
-              <button class="button small" id="duplicatePlanButton" title="Duplikat plan aktif beserta isinya">Duplikat</button>
-              <button class="button small danger" id="deletePlanButton">Hapus Plan</button>
-              <button class="button small danger" id="deleteMatchButton">Hapus Match</button>
-            </div>
-            <div class="plan-actions">
-              <button class="button small" id="exportJsonButton" title="Unduh semua strategi sebagai file JSON untuk dibagikan">Ekspor JSON</button>
-              <button class="button small" id="importJsonButton" title="Muat strategi dari file JSON hasil ekspor">Impor JSON</button>
-              <input class="sr-only" id="importJsonInput" type="file" accept=".json,application/json" aria-label="Pilih file JSON strategi">
-            </div>
-          </section>
-          <section class="side-section">
-            <div class="section-heading">LAYER FASE</div>
-            <label class="phase-option"><input type="checkbox" data-phase="landing" checked><span class="phase-dot landing"></span>Landing</label>
-            <label class="phase-option"><input type="checkbox" data-phase="early" checked><span class="phase-dot early"></span>Early zone</label>
-            <label class="phase-option"><input type="checkbox" data-phase="mid"><span class="phase-dot mid"></span>Mid zone</label>
-            <label class="phase-option"><input type="checkbox" data-phase="late"><span class="phase-dot late"></span>Late zone</label>
-            <label class="phase-picker">Fase objek baru
-              <select id="activePhase">
-                <option value="landing">Landing</option>
-                <option value="early" selected>Early zone</option>
-                <option value="mid">Mid zone</option>
-                <option value="late">Late zone</option>
-              </select>
-            </label>
-          </section>
-          <section class="side-section notes-section">
-            <div class="section-heading">CATATAN SQUAD</div>
-            <label class="note-field squad-a"><span>Squad A · IGL</span><input id="squadA" type="text" placeholder="[Nama]" maxlength="60"></label>
-            <label class="note-field squad-b"><span>Squad B · IGL</span><input id="squadB" type="text" placeholder="[Nama]" maxlength="60"></label>
-            <label class="note-field general-note"><span>Catatan</span><textarea id="generalNote" rows="3" placeholder="Tulis catatan strategi..."></textarea></label>
-          </section>
-          <div class="save-status" id="saveStatus" role="status">Tersimpan di perangkat ini</div>
-        </aside>
-      </section>
-
-      <div class="toast" id="toast" role="status" aria-live="polite"></div>
-      <button class="presentation-back" id="presentationBackButton" type="button" aria-label="Kembali dari presentasi">← Kembali</button>
-      <dialog class="text-dialog" id="textDialog">
-        <form method="dialog" id="textForm">
-          <h2 id="textDialogTitle">Tambah label</h2>
-          <label for="textInput">Teks label</label>
-          <input id="textInput" name="label" type="text" maxlength="80" autocomplete="off" required>
-          <div class="dialog-actions">
-            <button class="button subtle" id="cancelTextButton" type="button">Batal</button>
-            <button class="button primary" id="saveTextButton" value="save">Simpan</button>
-          </div>
-        </form>
-      </dialog>
-      <dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmDialogTitle" aria-describedby="confirmDialogMessage">
-        <div class="confirm-dialog-content">
-          <h2 id="confirmDialogTitle">Konfirmasi</h2>
-          <p id="confirmDialogMessage"></p>
-          <div class="dialog-actions">
-            <button class="button subtle" id="cancelConfirmButton" type="button">Batal</button>
-            <button class="button danger" id="acceptConfirmButton" type="button">Hapus</button>
-          </div>
+        <ul class="hero-stats">
+          <li><strong>5</strong><span>Map</span></li>
+          <li><strong>12</strong><span>Stamp Tim</span></li>
+          <li><strong>4</strong><span>Layer Zona</span></li>
+          <li><strong>0</strong><span>Login</span></li>
+        </ul>
+      </div>
+      <div class="hero-visual">
+        <div class="map-card">
+          <img src="assets/bermuda.jpg" alt="Map Bermuda Free Fire" loading="eager">
+          <span class="pin pin-drop" title="Dropzone">◎</span>
+          <span class="pin pin-team pin-1">1</span>
+          <span class="pin pin-team pin-7">7</span>
+          <span class="pin pin-team pin-12">12</span>
+          <span class="chip chip-early">EARLY ZONE</span>
+          <span class="chip chip-late">LATE ZONE</span>
         </div>
-      </dialog>
-    </main>
-    <script src="app.js"></script>
-  </body>
+      </div>
+    </section>
+
+    <section class="section" id="fitur">
+      <p class="eyebrow center">FITUR</p>
+      <h2 class="section-title">Semua yang dibutuhkan buat briefing sebelum match</h2>
+      <div class="feature-grid">
+        <article class="feature">
+          <span class="feature-icon">✎</span>
+          <h3>Gambar Bebas di Map</h3>
+          <p>Pen, garis, panah rotasi, zona lingkaran, area polygon, dan teks label. Warna garis dan area bisa kamu atur sendiri, tidak terikat warna zona.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon">⬢</span>
+          <h3>Stamp 12 Tim</h3>
+          <p>Taruh penanda Tim 1 sampai 12 dengan warna dan ukuran yang bisa diatur. Ditambah stamp penanda compound, dropzone, bahaya, loot, kendaraan, dan rotasi.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon">◉</span>
+          <h3>Layer Zona Bertanda</h3>
+          <p>Dropzone, Early Zone, Mid Zone, dan Late Zone masing-masing punya warna dan tanda sendiri. Tampilkan atau sembunyikan per fase, legendanya selalu terlihat di map.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon">▦</span>
+          <h3>Match &amp; Plan</h3>
+          <p>Susun banyak match dan plan per map. Ganti nama, duplikat, dan catat strategi dua squad plus catatan umum di panel samping.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon">⇪</span>
+          <h3>Ekspor &amp; Bagikan</h3>
+          <p>Ekspor PNG mengikuti resolusi asli map sampai 2048 piksel. Seluruh strategi juga bisa diekspor-impor sebagai JSON untuk dibagikan ke tim.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon">▣</span>
+          <h3>Presentasi &amp; HP</h3>
+          <p>Mode presentasi layar penuh buat briefing, zoom cubit dua jari, dan draft tersimpan otomatis di browser. Tanpa login, langsung pakai.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="map">
+      <p class="eyebrow center">MAP</p>
+      <h2 class="section-title">Lima map turnamen, siap digambar</h2>
+      <div class="map-grid">
+        <a class="map-tile" href="editor.html"><img src="assets/bermuda.jpg" alt="Map Bermuda" loading="lazy"><span>Bermuda</span></a>
+        <a class="map-tile" href="editor.html"><img src="assets/Kalahari.jpg" alt="Map Kalahari" loading="lazy"><span>Kalahari</span></a>
+        <a class="map-tile" href="editor.html"><img src="assets/Nextera.png" alt="Map Nextera" loading="lazy"><span>Nextera</span></a>
+        <a class="map-tile" href="editor.html"><img src="assets/Purgatory.jpg" alt="Map Purgatory" loading="lazy"><span>Purgatory</span></a>
+        <a class="map-tile" href="editor.html"><img src="assets/Solara.jpg" alt="Map Solara" loading="lazy"><span>Solara</span></a>
+      </div>
+    </section>
+
+    <section class="section" id="cara">
+      <p class="eyebrow center">CARA PAKAI</p>
+      <h2 class="section-title">Tiga langkah, langsung briefing</h2>
+      <ol class="steps">
+        <li><strong>Pilih map dan plan</strong><span>Buka editor, pilih map turnamennya, lalu buat match dan plan baru atau lanjutkan draft yang tersimpan otomatis.</span></li>
+        <li><strong>Gambar dan stamp</strong><span>Tandai dropzone, gambar jalur rotasi per layer zona, dan taruh stamp tim lawan di posisi yang kamu pantau.</span></li>
+        <li><strong>Ekspor atau presentasi</strong><span>Unduh PNG resolusi tinggi, bagikan file JSON ke squad, atau tampilkan mode presentasi saat briefing.</span></li>
+      </ol>
+      <div class="cta-band">
+        <h2>Plan berikutnya dimulai dari map kosong.</h2>
+        <a class="btn btn-gold btn-big" href="editor.html">Masuk Editor Sekarang</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="brand">FF STRAT <span>By JAPP</span></span>
+    <p>Editor strategi Free Fire buatan RxJapp. Draft strategimu tersimpan di browser ini, tanpa akun dan tanpa login.</p>
+  </footer>
+</body>
 </html>

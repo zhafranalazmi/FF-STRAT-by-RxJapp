@@ -3,7 +3,7 @@
 
   const STORAGE_KEY = "ff-strategi-v1";
   const PHASES = ["landing", "early", "mid", "late"];
-  const PHASE_LABELS = { landing: "Landing", early: "Early zone", mid: "Mid zone", late: "Late zone" };
+  const PHASE_LABELS = { landing: "Dropzone", early: "Early Zone", mid: "Mid Zone", late: "Late Zone" };
   const MAPS = [
     { id: "bermuda", name: "Bermuda", src: "assets/bermuda.jpg" },
     { id: "kalahari", name: "Kalahari", src: "assets/Kalahari.jpg" },
@@ -66,6 +66,20 @@
   let renamingPlan = false;
   let pendingConfirmAction = null;
   let zoom = 1;
+  let activeStampTeam = 1;
+  let activeStampIcon = null;
+  const STAMP_ICONS = [
+    { icon: "⌂", label: "Compound" },
+    { icon: "◎", label: "Dropzone" },
+    { icon: "⚠", label: "Bahaya" },
+    { icon: "✚", label: "Loot" },
+    { icon: "▣", label: "Kendaraan" },
+    { icon: "➤", label: "Rotasi" }
+  ];
+  let stampColor = "#d4af37";
+  let stampSize = 34;
+  let toolColor = "#10b981";
+  let usePhaseColor = true;
   let baseCanvasSize = 0;
   const activeTouchPointers = new Map();
   let touchGesture = null;
@@ -304,6 +318,23 @@
         selectedObjectId = null;
         updateEditor();
       }
+    } else if (tool === "stamp") {
+      const item = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        type: "stamp",
+        team: activeStampIcon ? null : activeStampTeam,
+        icon: activeStampIcon,
+        x: point.x,
+        y: point.y,
+        color: stampColor,
+        size: stampSize,
+        phase: state.activePhase
+      };
+      currentPlan().objects.push(item);
+      selectedObjectId = item.id;
+      pushHistory();
+      persist();
+      updateEditor();
     } else if (tool === "text") {
       openTextDialog(point);
     } else if (tool === "polygon") {
@@ -325,6 +356,7 @@
       input.checked = Boolean(state.visiblePhases[input.dataset.phase]);
     });
     document.getElementById("activePhase").value = state.activePhase;
+    renderPhaseLegend();
     updateEditor();
   }
 
@@ -393,6 +425,27 @@
       context.fill();
       context.setLineDash([9 * skala, 7 * skala]);
       context.stroke();
+    } else if (item.type === "stamp") {
+      const r = (item.size || 34) * skala / 2;
+      const x = item.x * size;
+      const y = item.y * size;
+      context.beginPath();
+      context.arc(x, y, r, 0, Math.PI * 2);
+      context.fillStyle = item.color || "#d4af37";
+      context.fill();
+      context.lineWidth = Math.max(2, 3 * skala);
+      context.strokeStyle = "#ffffff";
+      context.stroke();
+      context.beginPath();
+      context.arc(x, y, r * 0.78, 0, Math.PI * 2);
+      context.lineWidth = Math.max(1, 1.5 * skala);
+      context.strokeStyle = "rgba(6,35,27,.55)";
+      context.stroke();
+      context.fillStyle = "#06231b";
+      context.font = `800 ${Math.round(r * 0.95)}px "Segoe UI", Arial, sans-serif`;
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(item.icon || String(item.team || 1), x, y + r * 0.04);
     } else if (item.type === "text") {
       const fontSize = (item.fontSize || 20) * skala;
       context.font = `600 ${fontSize}px "Segoe UI", Arial, sans-serif`;
@@ -464,6 +517,12 @@
   }
 
   function objectBounds(item, size = canvas.width) {
+    if (item.type === "stamp") {
+      const r = (item.size || 34) * (size / 768) / 2;
+      const x = item.x * size;
+      const y = item.y * size;
+      return { left: x - r, right: x + r, top: y - r, bottom: y + r };
+    }
     if (item.type === "circle") {
       const radius = item.radius * size;
       const x = item.x * size;
@@ -524,7 +583,7 @@
     }
     const bounds = objectBounds(item);
     if (px < bounds.left - 12 || px > bounds.right + 12 || py < bounds.top - 12 || py > bounds.bottom + 12) return false;
-    if (item.type === "text") return true;
+    if (item.type === "text" || item.type === "stamp") return true;
     if (item.type === "polygon") return pointInPolygon(px, py, item.points.map((p) => ({ x: p.x * canvas.width, y: p.y * canvas.height })));
     const points = item.points || [];
     if (points.length < 2) return false;
@@ -562,7 +621,7 @@
   }
 
   function createObject(type, pointsOrPosition) {
-    const common = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, type, phase: state.activePhase, color: colorForPhase(state.activePhase), width: 5 };
+    const common = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, type, phase: state.activePhase, color: usePhaseColor ? colorForPhase(state.activePhase) : toolColor, width: 5 };
     if (type === "circle") {
       const end = pointsOrPosition[1];
       return { ...common, x: pointsOrPosition[0].x, y: pointsOrPosition[0].y, radius: Math.max(.012, Math.hypot(end.x - pointsOrPosition[0].x, end.y - pointsOrPosition[0].y)) };
@@ -599,7 +658,8 @@
       polygon: "Klik untuk menambah titik; Enter untuk selesai",
       select: "Pilih objek untuk memindahkan atau mengedit",
       pan: "Tarik map untuk menggeser; perbesar map jika belum bisa digeser",
-      zoom: "Klik map untuk memperbesar; Shift+klik untuk memperkecil"
+      zoom: "Klik map untuk memperbesar; Shift+klik untuk memperkecil",
+      stamp: activeStampIcon ? "Klik map untuk menaruh stamp penanda" : `Klik map untuk menaruh stamp Tim ${activeStampTeam}`
     };
     document.getElementById("canvasHint").textContent = hints[tool]
       || `Alat aktif: ${toolButtons.find((button) => button.dataset.tool === tool)?.lastElementChild.textContent || tool}`;
@@ -619,7 +679,15 @@
     if (selected) {
       objectColor.value = selected.color || colorForPhase(selected.phase);
       objectWidth.value = String(selected.width || 5);
+      if (selected.type === "stamp") {
+        textSize.min = "18";
+        textSize.max = "72";
+        textSize.value = String(selected.size || 34);
+        document.getElementById("textSizeValue").value = textSize.value;
+      }
       if (selected.type === "text") {
+        textSize.min = "10";
+        textSize.max = "48";
         textSize.value = String(selected.fontSize || 20);
         textPadding.value = String(Number.isFinite(selected.backgroundPadding) ? selected.backgroundPadding : 5);
         document.getElementById("textSizeValue").value = textSize.value;
@@ -631,7 +699,16 @@
 
   function updateSelectedTextProperty(property, value) {
     const selected = currentPlan().objects.find((item) => item.id === selectedObjectId);
-    if (!selected || selected.type !== "text") return;
+    if (!selected) return;
+    if (selected.type === "stamp" && property === "fontSize") {
+      selected.size = value;
+      stampSize = value;
+      document.getElementById("stampSize").value = String(value);
+      document.getElementById("stampSizeValue").value = String(value);
+      renderCanvas();
+      return;
+    }
+    if (selected.type !== "text") return;
     selected[property] = value;
     renderCanvas();
   }
@@ -719,7 +796,7 @@
       handleCanvasTap(activeTool, point);
       return;
     }
-    if (activeTool === "text") {
+    if (activeTool === "text" || activeTool === "stamp") {
       handleCanvasTap(activeTool, point);
       return;
     }
@@ -873,6 +950,10 @@
     const selected = currentPlan().objects.find((item) => item.id === selectedObjectId);
     if (!selected) return;
     selected.color = objectColor.value;
+    if (selected.type === "stamp") {
+      stampColor = objectColor.value;
+      document.getElementById("stampColor").value = stampColor;
+    }
     renderCanvas();
   });
   objectColor.addEventListener("change", () => { pushHistory(); persist(); });
@@ -1267,6 +1348,88 @@
     console.error(`Map ${currentMap().name} gagal dimuat dari ${currentMap().src}.`);
     showToast(`Map ${currentMap().name} gagal dimuat.`);
     renderCanvas();
+  });
+
+  function renderPhaseLegend() {
+    const legend = document.getElementById("phaseLegend");
+    legend.replaceChildren();
+    PHASES.forEach((phase) => {
+      if (!state.visiblePhases[phase]) return;
+      const chip = document.createElement("span");
+      chip.className = "phase-legend-chip";
+      const dot = document.createElement("span");
+      dot.className = "phase-legend-dot";
+      dot.style.background = colorForPhase(phase);
+      chip.append(dot, document.createTextNode(PHASE_LABELS[phase]));
+      legend.append(chip);
+    });
+    legend.hidden = legend.childElementCount === 0;
+  }
+
+  const stampGrid = document.getElementById("stampGrid");
+  for (let team = 1; team <= 12; team += 1) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `stamp-button${team === activeStampTeam ? " active" : ""}`;
+    button.textContent = String(team);
+    button.title = `Stamp Tim ${team}`;
+    button.setAttribute("aria-label", `Pilih stamp Tim ${team}`);
+    button.addEventListener("click", () => {
+      activeStampTeam = team;
+      activeStampIcon = null;
+      stampGrid.querySelectorAll(".stamp-button").forEach((item) =>
+        item.classList.toggle("active", item === button));
+      document.querySelectorAll("#stampIconGrid .stamp-button").forEach((item) =>
+        item.classList.remove("active"));
+      setTool("stamp");
+    });
+    stampGrid.append(button);
+  }
+  const stampIconGrid = document.getElementById("stampIconGrid");
+  STAMP_ICONS.forEach(({ icon, label }) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "stamp-button";
+    button.textContent = icon;
+    button.title = `Stamp ${label}`;
+    button.setAttribute("aria-label", `Pilih stamp ${label}`);
+    button.addEventListener("click", () => {
+      activeStampIcon = icon;
+      stampIconGrid.querySelectorAll(".stamp-button").forEach((item) =>
+        item.classList.toggle("active", item === button));
+      stampGrid.querySelectorAll(".stamp-button").forEach((item) =>
+        item.classList.remove("active"));
+      setTool("stamp");
+    });
+    stampIconGrid.append(button);
+  });
+  document.getElementById("stampColor").addEventListener("input", (event) => {
+    stampColor = event.target.value;
+    const selected = currentPlan().objects.find((item) => item.id === selectedObjectId);
+    if (selected?.type === "stamp") {
+      selected.color = stampColor;
+      objectColor.value = stampColor;
+      renderCanvas();
+    }
+  });
+  document.getElementById("stampColor").addEventListener("change", () => { pushHistory(); persist(); });
+  document.getElementById("stampSize").addEventListener("input", (event) => {
+    stampSize = Number(event.target.value);
+    document.getElementById("stampSizeValue").value = String(stampSize);
+    const selected = currentPlan().objects.find((item) => item.id === selectedObjectId);
+    if (selected?.type === "stamp") {
+      selected.size = stampSize;
+      renderCanvas();
+    }
+  });
+  document.getElementById("stampSize").addEventListener("change", () => { pushHistory(); persist(); });
+  document.getElementById("toolColor").addEventListener("input", (event) => {
+    toolColor = event.target.value;
+    usePhaseColor = false;
+    document.getElementById("usePhaseColor").checked = false;
+  });
+  document.getElementById("usePhaseColor").addEventListener("change", (event) => {
+    usePhaseColor = event.target.checked;
   });
 
   window.addEventListener("resize", () => {

@@ -1301,29 +1301,6 @@
       console.warn("Kunci landscape tidak tersedia di browser ini.", error);
     }
     syncRotateOverlay();
-
-  const panelPrefs = (() => {
-    try { return JSON.parse(localStorage.getItem("ff-panel-tersembunyi") || "{}"); }
-    catch { return {}; }
-  })();
-  function applyPanelPrefs() {
-    document.body.classList.toggle("hide-toolbar", Boolean(panelPrefs.toolbar));
-    document.body.classList.toggle("hide-sidebar", Boolean(panelPrefs.sidebar));
-    document.getElementById("toggleToolbarButton").setAttribute("aria-pressed", String(Boolean(panelPrefs.toolbar)));
-    document.getElementById("toggleSidebarButton").setAttribute("aria-pressed", String(Boolean(panelPrefs.sidebar)));
-    updateZoomLayout();
-  }
-  document.getElementById("toggleToolbarButton").addEventListener("click", () => {
-    panelPrefs.toolbar = !panelPrefs.toolbar;
-    localStorage.setItem("ff-panel-tersembunyi", JSON.stringify(panelPrefs));
-    applyPanelPrefs();
-  });
-  document.getElementById("toggleSidebarButton").addEventListener("click", () => {
-    panelPrefs.sidebar = !panelPrefs.sidebar;
-    localStorage.setItem("ff-panel-tersembunyi", JSON.stringify(panelPrefs));
-    applyPanelPrefs();
-  });
-  applyPanelPrefs();
   }
   function syncRotateOverlay() {
     const overlay = document.getElementById("rotateOverlay");

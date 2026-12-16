@@ -358,7 +358,7 @@
     return { landing: "#39d4c6", early: "#ffd23f", mid: "#4ea1ff", late: "#ee77d5" }[phase] || "#39d4c6";
   }
 
-  function drawObject(context, item, isSelected = false, size = size) {
+  function drawObject(context, item, isSelected = false, size = canvas.width) {
     const skala = size / 768;
     context.save();
     context.strokeStyle = item.color || colorForPhase(item.phase);
@@ -503,7 +503,7 @@
     };
   }
 
-  function textBaselineY(item, context, size) {
+  function textBaselineY(item, context, size = canvas.width) {
     const fontSize = (item.fontSize || 20) * skala;
     context.save();
     context.font = `600 ${fontSize}px "Segoe UI", Arial, sans-serif`;

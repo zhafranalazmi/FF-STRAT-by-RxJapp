@@ -72,27 +72,33 @@
   const MIN_ZOOM = 1;
   const ZOOM_FACTOR = 1.25;
 
+  function sanitizeState(parsed) {
+    if (!parsed || !Array.isArray(parsed.plans) || parsed.plans.length === 0) {
+      throw new Error("Data strategi tidak valid.");
+    }
+    return {
+      ...structuredClone(DEFAULT_STATE),
+      currentMapId: MAPS.some((map) => map.id === parsed.currentMapId) ? parsed.currentMapId : "bermuda",
+      currentPlanId: String(parsed.currentPlanId || ""),
+      visiblePhases: { ...DEFAULT_STATE.visiblePhases, ...parsed.visiblePhases },
+      activePhase: PHASES.includes(parsed.activePhase) ? parsed.activePhase : "early",
+      plans: parsed.plans.map((plan) => ({
+        id: String(plan.id),
+        name: String(plan.name),
+        mapId: MAPS.some((map) => map.id === plan.mapId) ? plan.mapId : "bermuda",
+        objects: Array.isArray(plan.objects) ? plan.objects : [],
+        squadA: String(plan.squadA || ""),
+        squadB: String(plan.squadB || ""),
+        note: String(plan.note || "")
+      }))
+    };
+  }
+
   function loadState() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (!saved) return structuredClone(DEFAULT_STATE);
-      const parsed = JSON.parse(saved);
-      if (!Array.isArray(parsed.plans) || parsed.plans.length === 0) throw new Error("Data strategi tidak valid.");
-      return {
-        ...structuredClone(DEFAULT_STATE),
-        ...parsed,
-        currentMapId: MAPS.some((map) => map.id === parsed.currentMapId) ? parsed.currentMapId : "bermuda",
-        visiblePhases: { ...DEFAULT_STATE.visiblePhases, ...parsed.visiblePhases },
-        plans: parsed.plans.map((plan) => ({
-          id: String(plan.id),
-          name: String(plan.name),
-          mapId: MAPS.some((map) => map.id === plan.mapId) ? plan.mapId : "bermuda",
-          objects: Array.isArray(plan.objects) ? plan.objects : [],
-          squadA: String(plan.squadA || ""),
-          squadB: String(plan.squadB || ""),
-          note: String(plan.note || "")
-        }))
-      };
+      return sanitizeState(JSON.parse(saved));
     } catch (error) {
       console.error("Gagal memuat strategi dari penyimpanan browser.", error);
       queueMicrotask(() => showToast("Draft tidak bisa dimuat. Penyimpanan browser mungkin rusak."));
@@ -1143,6 +1149,64 @@
       showToast("Strategi berhasil diekspor sebagai PNG.");
       renderCanvas();
     }, "image/png");
+  });
+
+  document.getElementById("exportJsonButton").addEventListener("click", () => {
+    const payload = {
+      app: "ff-strat",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      state
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const tanggal = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = `strategi-ff-${tanggal}.json`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Semua strategi berhasil diekspor sebagai JSON.");
+  });
+
+  const importJsonInput = document.getElementById("importJsonInput");
+  document.getElementById("importJsonButton").addEventListener("click", () => importJsonInput.click());
+  importJsonInput.addEventListener("change", async () => {
+    const file = importJsonInput.files?.[0];
+    importJsonInput.value = "";
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("File JSON terlalu besar (maksimal 5 MB).");
+      return;
+    }
+    let imported;
+    try {
+      const parsed = JSON.parse(await file.text());
+      imported = sanitizeState(parsed?.app === "ff-strat" ? parsed.state : parsed);
+    } catch (error) {
+      console.error("Gagal mengimpor strategi dari JSON.", error);
+      showToast("File JSON tidak valid. Gunakan file hasil Ekspor JSON.");
+      return;
+    }
+    const jumlahPlan = imported.plans.length;
+    requestConfirmation(
+      "Impor strategi?",
+      `File berisi ${jumlahPlan} plan. Strategi yang ada sekarang akan diganti seluruhnya.`,
+      () => {
+        state = imported;
+        ensureCurrentMapPlan();
+        selectedObjectId = null;
+        draft = null;
+        polygonPoints = [];
+        zoom = 1;
+        image.src = currentMap().src;
+        pushHistory();
+        persist();
+        renderAll();
+        updateZoomLayout();
+        showToast(`${jumlahPlan} plan berhasil diimpor.`);
+      }
+    );
   });
 
   image.addEventListener("load", renderCanvas);

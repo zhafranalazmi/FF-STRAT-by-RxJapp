@@ -68,13 +68,13 @@
   let zoom = 1;
   let activeStampTeam = 1;
   let activeStampIcon = null;
+  let activeStampLabel = null;
   const STAMP_ICONS = [
-    { icon: "⌂", label: "Compound" },
     { icon: "◎", label: "Dropzone" },
+    { icon: "⌂", label: "Compound" },
     { icon: "⚠", label: "Bahaya" },
     { icon: "✚", label: "Loot" },
-    { icon: "▣", label: "Kendaraan" },
-    { icon: "➤", label: "Rotasi" }
+    { icon: "▣", label: "Kendaraan" }
   ];
   let stampColor = "#d4af37";
   let stampSize = 34;
@@ -324,6 +324,7 @@
         type: "stamp",
         team: activeStampIcon ? null : activeStampTeam,
         icon: activeStampIcon,
+        label: activeStampIcon ? activeStampLabel : `Tim ${activeStampTeam}`,
         x: point.x,
         y: point.y,
         color: stampColor,
@@ -356,7 +357,6 @@
       input.checked = Boolean(state.visiblePhases[input.dataset.phase]);
     });
     document.getElementById("activePhase").value = state.activePhase;
-    renderPhaseLegend();
     updateEditor();
   }
 
@@ -446,6 +446,25 @@
       context.textAlign = "center";
       context.textBaseline = "middle";
       context.fillText(item.icon || String(item.team || 1), x, y + r * 0.04);
+      const stampLabel = item.label || (item.team ? `Tim ${item.team}` : "");
+      if (stampLabel) {
+        const labelFont = Math.max(10, Math.round(11 * skala));
+        context.font = `700 ${labelFont}px "Segoe UI", Arial, sans-serif`;
+        const labelWidth = context.measureText(stampLabel).width + 12 * skala;
+        const labelHeight = labelFont + 7 * skala;
+        const labelX = x - labelWidth / 2;
+        const labelY = y + r + 4 * skala;
+        context.beginPath();
+        context.roundRect(labelX, labelY, labelWidth, labelHeight, labelHeight / 2);
+        context.fillStyle = "rgba(6,35,27,.88)";
+        context.fill();
+        context.lineWidth = Math.max(1, skala);
+        context.strokeStyle = item.color || "#d4af37";
+        context.stroke();
+        context.fillStyle = "#ffffff";
+        context.textBaseline = "middle";
+        context.fillText(stampLabel, x, labelY + labelHeight / 2 + 1);
+      }
     } else if (item.type === "text") {
       const fontSize = (item.fontSize || 20) * skala;
       context.font = `600 ${fontSize}px "Segoe UI", Arial, sans-serif`;
@@ -521,7 +540,7 @@
       const r = (item.size || 34) * (size / 768) / 2;
       const x = item.x * size;
       const y = item.y * size;
-      return { left: x - r, right: x + r, top: y - r, bottom: y + r };
+      return { left: x - r, right: x + r, top: y - r, bottom: y + r + 22 * (size / 768) };
     }
     if (item.type === "circle") {
       const radius = item.radius * size;
@@ -1232,6 +1251,9 @@
     try {
       await appShell.requestFullscreen();
       setFullscreenFallback(false);
+      if (screen.orientation && typeof screen.orientation.lock === "function") {
+        screen.orientation.lock("landscape").catch(() => {});
+      }
     } catch (error) {
       console.error("Gagal mengubah mode layar penuh.", error);
       setFullscreenFallback(true);
@@ -1244,6 +1266,31 @@
     updateZoomLayout();
   });
   syncFullscreenButton();
+
+  async function lockLandscape() {
+    try {
+      if (document.fullscreenElement !== appShell &&
+          document.fullscreenEnabled &&
+          typeof appShell.requestFullscreen === "function") {
+        await appShell.requestFullscreen();
+      }
+      if (screen.orientation && typeof screen.orientation.lock === "function") {
+        await screen.orientation.lock("landscape");
+      }
+    } catch (error) {
+      console.warn("Kunci landscape tidak tersedia di browser ini.", error);
+    }
+    syncRotateOverlay();
+  }
+  function syncRotateOverlay() {
+    const overlay = document.getElementById("rotateOverlay");
+    const portraitPhone = window.matchMedia("(orientation: portrait) and (pointer: coarse) and (max-width: 820px)").matches;
+    overlay.hidden = !portraitPhone;
+  }
+  document.getElementById("landscapeButton").addEventListener("click", lockLandscape);
+  window.addEventListener("orientationchange", syncRotateOverlay);
+  window.addEventListener("resize", syncRotateOverlay);
+  syncRotateOverlay();
 
   document.getElementById("exportButton").addEventListener("click", () => {
     const wasFullscreen = document.fullscreenElement === appShell || appShell.classList.contains("fullscreen-fallback");
@@ -1352,22 +1399,6 @@
     renderCanvas();
   });
 
-  function renderPhaseLegend() {
-    const legend = document.getElementById("phaseLegend");
-    legend.replaceChildren();
-    PHASES.forEach((phase) => {
-      if (!state.visiblePhases[phase]) return;
-      const chip = document.createElement("span");
-      chip.className = "phase-legend-chip";
-      const dot = document.createElement("span");
-      dot.className = "phase-legend-dot";
-      dot.style.background = colorForPhase(phase);
-      chip.append(dot, document.createTextNode(PHASE_LABELS[phase]));
-      legend.append(chip);
-    });
-    legend.hidden = legend.childElementCount === 0;
-  }
-
   const stampGrid = document.getElementById("stampGrid");
   for (let team = 1; team <= 12; team += 1) {
     const button = document.createElement("button");
@@ -1379,6 +1410,7 @@
     button.addEventListener("click", () => {
       activeStampTeam = team;
       activeStampIcon = null;
+      activeStampLabel = null;
       stampGrid.querySelectorAll(".stamp-button").forEach((item) =>
         item.classList.toggle("active", item === button));
       document.querySelectorAll("#stampIconGrid .stamp-button").forEach((item) =>
@@ -1397,6 +1429,7 @@
     button.setAttribute("aria-label", `Pilih stamp ${label}`);
     button.addEventListener("click", () => {
       activeStampIcon = icon;
+      activeStampLabel = label;
       stampIconGrid.querySelectorAll(".stamp-button").forEach((item) =>
         item.classList.toggle("active", item === button));
       stampGrid.querySelectorAll(".stamp-button").forEach((item) =>

@@ -445,3 +445,14 @@ body { background:
 .phase-dot.early { background: #d4af37; }
 .phase-dot.mid { background: #ffffff; }
 .phase-dot.late { background: #fb7185; }
+.rotate-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
+  padding: 24px; background: rgba(3,19,13,.82); backdrop-filter: blur(10px); }
+.rotate-overlay[hidden] { display: none; }
+.rotate-card { max-width: 340px; text-align: center; padding: 34px 28px; border-radius: 26px;
+  background: rgba(8,42,32,.92); border: 1px solid rgba(212,175,55,.5);
+  box-shadow: 0 30px 70px rgba(0,0,0,.55); }
+.rotate-icon { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+  background: linear-gradient(135deg, #f3d27a, #d4af37); color: #241a04; font-size: 34px; font-weight: 850; }
+.rotate-card h2 { margin: 18px 0 8px; font-size: 22px; }
+.rotate-card p { margin: 0 0 22px; color: #b9d2c4; line-height: 1.6; font-size: 15px; }
+.rotate-card .button { height: 48px; padding: 0 26px; font-size: 15px; }

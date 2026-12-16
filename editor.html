@@ -81,7 +81,6 @@
           <div class="canvas-wrap">
             <canvas id="mapCanvas" width="768" height="768" aria-label="Map Bermuda untuk menggambar strategi"></canvas>
             <div class="canvas-hint" id="canvasHint">Pilih alat lalu gambar di map</div>
-            <div class="phase-legend" id="phaseLegend" aria-label="Legenda layer zona"></div>
             <div class="object-editor" id="objectEditor" hidden>
               <label title="Warna objek"><span class="sr-only">Warna objek</span><input id="objectColor" type="color" value="#10b981"></label>
               <label class="stroke-control">Garis <input id="objectWidth" type="range" min="2" max="16" value="5"></label>
@@ -155,6 +154,14 @@
         </aside>
       </section>
 
+      <div class="rotate-overlay" id="rotateOverlay" hidden>
+        <div class="rotate-card">
+          <span class="rotate-icon" aria-hidden="true">⟳</span>
+          <h2>Putar HP jadi landscape</h2>
+          <p>Editor strategi paling enak dipakai mendatar, map-nya jadi jauh lebih besar.</p>
+          <button class="button primary" id="landscapeButton" type="button">Kunci Landscape</button>
+        </div>
+      </div>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
       <button class="presentation-back" id="presentationBackButton" type="button" aria-label="Kembali dari presentasi">← Kembali</button>
       <dialog class="text-dialog" id="textDialog">

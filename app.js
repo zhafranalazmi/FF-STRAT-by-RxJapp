@@ -679,6 +679,8 @@
     if (selected) {
       objectColor.value = selected.color || colorForPhase(selected.phase);
       objectWidth.value = String(selected.width || 5);
+      document.getElementById("textSizeLabel").textContent =
+        selected.type === "stamp" ? "Ukuran stamp" : "Ukuran teks";
       if (selected.type === "stamp") {
         textSize.min = "18";
         textSize.max = "72";

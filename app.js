@@ -69,12 +69,21 @@
   let activeStampTeam = 1;
   let activeStampIcon = null;
   let activeStampLabel = null;
+  // Event Winterlands OB56 (16 Des 2026 – 5 Jan 2027): Bimasakti di Bermuda
+  // jadi Istana Es, ada arus angin Snowy Owl dan Frost Fortress. Stamp event
+  // hanya muncul selama event berjalan, lalu hilang sendiri biar tidak menumpuk.
+  const WINTERLANDS_AKTIF = new Date() <= new Date("2027-01-05T23:59:59+07:00");
   const STAMP_ICONS = [
     { icon: "◎", label: "Dropzone" },
     { icon: "⌂", label: "Compound" },
     { icon: "⚠", label: "Bahaya" },
     { icon: "✚", label: "Loot" },
-    { icon: "▣", label: "Kendaraan" }
+    { icon: "▣", label: "Kendaraan" },
+    ...(WINTERLANDS_AKTIF ? [
+      { icon: "❄", label: "Istana Es" },
+      { icon: "🦉", label: "Snowy Owl" },
+      { icon: "🧊", label: "Frost Fortress" }
+    ] : [])
   ];
   let stampColor = "#d4af37";
   let stampSize = 34;
